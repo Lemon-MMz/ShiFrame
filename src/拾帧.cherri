@@ -1,0 +1,180 @@
+#define name 拾帧
+#define glyph cameraViewFinder
+#define color teal
+#define inputs text, url
+#define from sharesheet
+#include 'actions/sharing'
+#include 'actions/web'
+#include 'actions/text'
+#include 'actions/photos'
+if ShortcutInput {
+ @source = getText(ShortcutInput)
+} else {
+ const clipboardContent = getClipboard()
+ @source = getText(clipboardContent)
+}
+const clean = replaceText('\x5c', "", "{@source}", true, true)
+const links = matchText('(?i)https?://(?:(?:www\.|v\.)?douyin\.com|(?:www\.)?iesdouyin\.com|(?:www\.)?xiaohongshu\.com|xhslink\.(?:cn|com)|(?:www\.)?(?:x|twitter)\.com)/[a-zA-Z0-9._~:/?!$&()*+,;=%#-]+', clean)
+if !links {
+ alert("未识别到链接。请允许粘贴，复制完整分享文字后重试。", "拾帧")
+ stop()
+}
+const link = getFirstItem(links)
+const secure = replaceText('^http:', "https:", "{link}", true, true)
+const xpost = matchText('(?i)^https://(?:www\.)?(?:x|twitter)\.com/', secure)
+if xpost {
+ const statusID = matchText('(?<=/status/)[0-9]{8,23}', secure)
+ if !statusID {
+  alert("请复制具体帖子的链接。")
+  stop()
+ }
+ confirm("将把公开帖子编号发送给第三方 FxTwitter 获取媒体。取消可停止。", "拾帧 · X")
+ const tweet = getDictionary(downloadURL("https://api.fxtwitter.com/status/{statusID}"))
+ const tid = getValue(tweet,"tweet.id")
+ const tidText = "{tid}"
+ if tidText != "{statusID}" {
+  alert("未能核实帖子编号。")
+  stop()
+ }
+ const mediaList = getValue(tweet,"tweet.media.all")
+ if !mediaList {
+  alert("没有公开媒体。")
+  stop()
+ }
+ for media in mediaList {
+  const twitem = getDictionary(media)
+  const twurl = getValue(twitem,"url")
+  const twurlsafe = replaceText('^http:',"https:","{twurl}",true,true)
+ const twurlok = matchText('^https://(?:[a-zA-Z0-9-]+\.)+(?:twimg)\.com/[^\s]+$',twurlsafe)
+ if !twurlok {
+  alert("媒体地址缺失或域名异常，已停止。")
+  stop()
+ }
+ savePhoto(downloadURL("{twurlok}"))
+ }
+ showNotification("已将帖子媒体保存到照片。","拾帧")
+ stop()
+}
+const resolved = expandURL(secure)
+const dy = matchText('(?i)^https://(?:www\.|v\.)?(?:ies)?douyin\.com/', secure)
+if dy {
+ const workID = matchText('(?:(?<=/video/)|(?<=/slides/)|(?<=/note/)|(?<=modal_id=)|(?<=aweme_id=))[0-9]{15,21}', "{resolved}")
+ if !workID {
+  alert("未识别到抖音作品编号，请重新复制。")
+  stop()
+ }
+ const page = downloadURL("https://www.iesdouyin.com/share/video/{workID}/", {"User-Agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1"})
+ const raw = getText(setName(page,"page.txt"))
+ const route = matchText('(?s)_ROUTER_DATA\s*=\s*(\{.*?\})\s*;?\s*</script>',raw)
+ if !route {
+  alert("抖音没有返回公开作品详情。")
+  stop()
+ }
+ const data = getDictionary(getMatchGroup(route,1))
+ const works = getValue(data,"loaderData.video_(id)/page.videoInfoRes.item_list")
+ const work = getDictionary(getFirstItem(works))
+ const actual = getValue(work,"aweme_id")
+ const actualText = "{actual}"
+ if actualText != "{workID}" {
+  alert("作品编号不一致，已停止保存。")
+  stop()
+ }
+ const ad = getValue(work,"is_ads")
+ const adText = "{ad}"
+ if adText == "1" {
+  alert("检测到广告，已停止。")
+  stop()
+ }
+ const pics = getValue(work,"images")
+ if pics {
+  for pic in pics {
+   const picObj = getDictionary(pic)
+   const still = getFirstItem(getValue(picObj,"url_list"))
+   const stillsafe = replaceText('^http:',"https:","{still}",true,true)
+ const stillok = matchText('^https://(?:[a-zA-Z0-9-]+\.)+(?:douyinpic|byteimg)\.com/[^\s]+$',stillsafe)
+ if !stillok {
+  alert("媒体地址缺失或域名异常，已停止。")
+  stop()
+ }
+ savePhoto(downloadURL("{stillok}"))
+  }
+  showNotification("图集已保存到照片。实况仅保存静态画面。","拾帧")
+ } else {
+  const vid = getValue(work,"video.play_addr.uri")
+  const valid = matchText('^[a-zA-Z0-9_-]{10,80}$',"{vid}")
+  if !valid {
+   alert("未提取到视频，已停止。")
+   stop()
+  }
+  const movie = downloadURL("https://aweme.snssdk.com/aweme/v1/play/?video_id={valid}&ratio=720p&line=0")
+  savePhoto(setName(movie,"拾帧.mp4"))
+  showNotification("视频已保存到照片。","拾帧")
+ }
+ stop()
+}
+const noteID = matchText('(?i)(?:(?<=/item/)|(?<=/explore/)|(?<=/notes/))[0-9a-f]{24}',"{resolved}")
+if !noteID {
+ alert("未能识别小红书笔记，请换一个分享链接。")
+ stop()
+}
+const notePage = downloadURL(secure, {"User-Agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1"})
+const html = getText(setName(notePage,"note.txt"))
+const initial = matchText('(?s)window\.__INITIAL_STATE__\s*=\s*(\{.*?\})\s*;?\s*</script>',html)
+if !initial {
+ alert("小红书没有返回公开笔记。")
+ stop()
+}
+const extracted = getMatchGroup(initial,1)
+const jsonText = replaceText(":undefined",":null","{extracted}")
+const state = getDictionary(jsonText)
+const note = getDictionary(getValue(state,"noteData.data.noteData"))
+const nid = getValue(note,"noteId")
+const nidText = "{nid}"
+ if nidText != "{noteID}" {
+ alert("小红书笔记编号不匹配。")
+ stop()
+}
+const kind = getValue(note,"type")
+const kindText = "{kind}"
+ if kindText == "video" {
+ const streams = getValue(note,"video.media.stream.h264")
+ const track = getDictionary(getFirstItem(streams))
+ const videoURL = getValue(track,"masterUrl")
+ const videoURLsafe = replaceText('^http:',"https:","{videoURL}",true,true)
+ const videoURLok = matchText('^https://(?:[a-zA-Z0-9-]+\.)+(?:xhscdn)\.com/[^\s]+$',videoURLsafe)
+ if !videoURLok {
+  alert("媒体地址缺失或域名异常，已停止。")
+  stop()
+ }
+ savePhoto(downloadURL("{videoURLok}"))
+} else {
+ const photos = getValue(note,"imageList")
+ if !photos {
+  alert("没有找到图片。")
+  stop()
+ }
+ for photo in photos {
+  const imageObj = getDictionary(photo)
+  const imageURL = getValue(imageObj,"url")
+  const imageURLsafe = replaceText('^http:',"https:","{imageURL}",true,true)
+ const imageURLok = matchText('^https://(?:[a-zA-Z0-9-]+\.)+(?:xhscdn)\.com/[^\s]+$',imageURLsafe)
+ if !imageURLok {
+  alert("媒体地址缺失或域名异常，已停止。")
+  stop()
+ }
+ savePhoto(downloadURL("{imageURLok}"))
+  const live = getValue(imageObj,"stream.h264")
+  if live {
+   const motion = getDictionary(getFirstItem(live))
+   const motionURL = getValue(motion,"masterUrl")
+   const motionURLsafe = replaceText('^http:',"https:","{motionURL}",true,true)
+ const motionURLok = matchText('^https://(?:[a-zA-Z0-9-]+\.)+(?:xhscdn)\.com/[^\s]+$',motionURLsafe)
+ if !motionURLok {
+  alert("媒体地址缺失或域名异常，已停止。")
+  stop()
+ }
+ savePhoto(downloadURL("{motionURLok}"))
+  }
+ }
+}
+showNotification("笔记媒体已保存，实况片段单独存放。","拾帧")
