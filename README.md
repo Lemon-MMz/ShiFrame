@@ -1,11 +1,13 @@
 # 拾帧 · ShiFrame
 
+> **禁止商用及套壳商用** · 允许非商业使用、修改和免费分享。禁止转售、收费代装、改名换壳变现或集成到商业服务中。详见[非商业使用许可](https://github.com/Lemon-MMz/ShiFrame/blob/main/LICENSE)。
+
 从抖音、小红书和 X 的公开分享链接提取视频与图片，保存到 iPhone「照片」。按使用习惯选一个版本即可。
 
 | 版本 | 怎么用 | 下载 |
 | --- | --- | --- |
-| **拾帧** | 复制链接后运行，或从分享菜单直接提取。无需操作按钮和 Actions | [下载纯提取版 · 单条快捷指令](https://github.com/Lemon-MMz/ShiFrame/releases/download/v1.0.0/ShiFrame.shortcut) |
-| **拾帧 pro** | 同一个操作按钮，竖屏长按切换静音，横向向右长按提取。需要 Actions | [下载静音组合版 · ZIP](https://github.com/Lemon-MMz/ShiFrame/releases/download/v1.0.0/ShiFrame-v1.0.0.zip) |
+| **拾帧** | 复制链接后运行，或从分享菜单直接提取。无需操作按钮和 Actions | [下载纯提取版 · 单条快捷指令](https://github.com/Lemon-MMz/ShiFrame/releases/download/v1.0.1/ShiFrame.shortcut) |
+| **拾帧 pro** | 同一个操作按钮，竖屏长按切换静音，横向向右长按提取。需要 Actions | [下载静音组合版 · ZIP](https://github.com/Lemon-MMz/ShiFrame/releases/download/v1.0.1/ShiFrame-v1.0.1.zip) |
 
 ## 拾帧 · 纯提取版
 

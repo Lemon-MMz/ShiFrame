@@ -1,3 +1,4 @@
+// © 2026 Lemon-MMz · 仅限非商业使用，禁止商用及套壳商用。修改、转发请保留署名与许可。 https://github.com/Lemon-MMz/ShiFrame/blob/main/LICENSE
 #define name 拾帧
 #define glyph cameraViewFinder
 #define color teal
