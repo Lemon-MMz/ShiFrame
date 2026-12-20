@@ -1,12 +1,21 @@
-# 拾帧 pro · ShiFrame
+# 拾帧 · ShiFrame
 
-把静音切换和快速提取放在同一个 iPhone 操作按钮上。竖屏长按切换静音，复制作品链接后把手机横向向右，再长按就能把视频或图片存入「照片」。
+从抖音、小红书和 X 的公开分享链接提取视频与图片，保存到 iPhone「照片」。按使用习惯选一个版本即可。
+
+| 版本 | 怎么用 | 下载 |
+| --- | --- | --- |
+| **拾帧** | 复制链接后运行，或从分享菜单直接提取。无需操作按钮和 Actions | [下载纯提取版 · 单条快捷指令](https://github.com/Lemon-MMz/ShiFrame/releases/download/v1.0.0/ShiFrame.shortcut) |
+| **拾帧 pro** | 同一个操作按钮，竖屏长按切换静音，横向向右长按提取。需要 Actions | [下载静音组合版 · ZIP](https://github.com/Lemon-MMz/ShiFrame/releases/download/v1.0.0/ShiFrame-v1.0.0.zip) |
+
+## 拾帧 · 纯提取版
+
+在「文件」中打开下载的 `ShiFrame.shortcut`，轻点「添加快捷指令」。如果名称显示为 ShiFrame，可以改名为「拾帧」。复制整段分享文字后运行它，或在系统分享菜单中选择它。首次运行时按需允许粘贴、访问网站和添加照片。
+
+## 拾帧 pro · 提取与静音
+
+组合包已包含「拾帧」和「拾帧pro」，无需另下纯提取版。已有同版「拾帧」的用户只需添加「拾帧pro」。
 
 ![操作示意动画，依次展示开启静音、恢复响铃、横向向右提取作品](assets/demo.gif)
-
-[下载 v1.0.0](https://github.com/Lemon-MMz/ShiFrame/releases/tag/v1.0.0) · [下载双指令压缩包](https://github.com/Lemon-MMz/ShiFrame/releases/download/v1.0.0/ShiFrame-v1.0.0.zip)
-
-## 在 iPhone 上安装
 
 1. 安装 [Actions](https://apps.apple.com/app/id1586435171)，打开一次。它提供读取静音状态的动作。
 2. 在「文件」里轻点压缩包解压，先打开 **拾帧.shortcut** 并添加，再添加 **拾帧pro.shortcut**。请保留原名。
@@ -14,9 +23,7 @@
 4. 打开「设置 → 操作按钮 → 快捷指令」，选择 **拾帧pro**。更新或重命名后请重新核对绑定，尤其是手机上保留了多个版本时。
 5. 首次使用建议解锁手机，按需允许读取剪贴板、访问对应网站和添加照片。
 
-没有操作按钮也可以单独使用「拾帧」。复制完整分享文案后运行，或从系统分享菜单选择「拾帧」。单独提取不需要安装 Actions。
-
-## 长按时会发生什么
+### 长按时会发生什么
 
 | 手机方向与状态 | 动作 |
 | --- | --- |
